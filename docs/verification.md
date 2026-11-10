@@ -1,38 +1,42 @@
-# 验证说明
+# Verification
 
-## 运行全部非硬件回归
+## Simulation regression
 
-项目根目录运行 `python scripts/test_all.py`，依次生成 smoke 镜像、运行 CPU 差分测试、运行 SoC 集成测试、重放 RTL 响应测试 Python 客户端。依赖 Python 3.12+ 和 Icarus Verilog 12/13；不依赖 FPGA、RISC-V GCC 或 pytest。
+Run `python scripts/test_all.py` from the repository root. It generates the smoke image, runs CPU differential tests and SoC integration tests, and replays RTL responses through the Python client. Dependencies are Python 3.12+ and Icarus Verilog 12/13; no FPGA, RISC-V GCC, or pytest is required.
 
-Windows 可运行 `python scripts/setup_windows.py` 安装到项目 `.tools`，不修改系统 PATH。下载来自 MSYS2 官方包仓库，包版本与 SHA256 保存在 scripts/windows-tools.json。若安装位置不同，设置 IVERILOG 环境变量为 iverilog.exe 的绝对路径。
+On Windows, `python scripts/setup_windows.py` installs tools under `.tools/` without changing the system PATH. Packages come from the official MSYS2 repository; versions and SHA256 values are in `scripts/windows-tools.json`. Set `IVERILOG` to the absolute compiler path for another installation. Linux uses the same entry point after Python and Icarus are installed.
 
-Linux：安装 Python 与 Icarus 后运行同一入口。GitHub Actions 工作流可在此目录作为仓库根目录时使用；当前没有发布远程仓库或执行远程 CI。
+The GitHub Actions workflow runs the simulation suite. The initial remote run [completed successfully](https://github.com/Shanshan3133/riscv-soc-verification/actions/runs/41865797242). Remote CI does not run Vivado or access a physical board.
 
-## CPU 差分
+## CPU differential testing
 
-Python 模型按字节建模内存，RTL 测试台按 32 位字及 byte enable 建模，减少同构实现掩盖错误的风险。每条退休记录比较 PC、编码、rd、写回值；访存额外比较地址和数据。再比较全部 32 个寄存器、停止 PC 与原因。固定随机种子保证复现。
+The Python model uses byte-addressed memory, while the RTL testbench models 32-bit words and byte enables. Every retired instruction is compared for PC, encoding, destination register, and writeback value; memory instructions also compare address/data. All 32 final registers, halt PC, and halt reason are checked. Fixed random seeds support reproduction.
 
-默认 20 个随机程序，每个 150 条随机指令；加定向算术、字节/半字访问、分支、跳转和错误路径用例。每个用例分别运行无额外等待和 0–3 周期随机等待。测试台断言请求在等待时保持稳定。记录实际等待周期，而不只记录配置。
+The default suite generates 20 random programs with 150 random instructions each, plus directed arithmetic, byte/halfword memory, branch, jump, and fault cases. Every program runs both without extra waits and with random 0–3-cycle waits. The testbench asserts request stability while waiting and records observed extra wait cycles.
 
-覆盖门槛：38 类正常退休指令均执行；ECALL/EBREAK 被识别并停止；六类分支各有 taken/not-taken；停止原因 1–8 均命中；至少观察到一个等待周期。覆盖指令类别不等于穷尽所有操作数、RTL 行/翻转覆盖或官方 ISA 合规认证。
+Coverage gates require all 38 normally retiring instruction categories, ECALL/EBREAK stops, taken/not-taken outcomes for all six branch types, halt reasons 1–8, and at least one observed wait cycle. Category coverage does not establish exhaustive operand coverage, RTL line/toggle coverage, or official ISA compliance.
 
-输出：reports/regression.json、regression.html、cases/ 中逐用例镜像和 trace、smoke.vcd 波形。报告包含源码/镜像 SHA256、工具版本、周期数与退休数。
+Outputs include `reports/regression.json`, `regression.html`, per-case images/traces under `reports/cases/`, and a smoke VCD. Reports record source/image SHA256 values, tool versions, cycles, and retirements.
 
-## 集成
+## Integration tests
 
-- tb_peripherals：同步 BRAM、部分写、GPIO、无效地址、重复应答保护、UART TX/RX、busy、overflow、framing error、W1C。
-- tb_debug：真正模拟 8N1 UART 电平，与 Python 生成的帧交互；检查 HALT、RESET、READ_REG、READ_MEM、WRITE_MEM、STEP、RUN、STATUS、坏 CRC、参数错误、总线错误和运行超时。
-- tb_demo：CPU 从程序 BRAM 执行 firmware/demo.hex，经自研 UART 发出 `RV32I OK\r\n`，GPIO=15，最终 EBREAK。
-- test_host：CRC 已知向量、逐字节破损、基于实际 RTL 应答的客户端重放，包含短读、输入噪声与错误响应。
+- `tb_peripherals`: synchronous BRAM, byte writes, GPIO, invalid addresses, duplicate-response protection, UART TX/RX, busy, overflow, framing error, and write-one-to-clear behavior.
+- `tb_debug`: actual simulated 8N1 signal levels driven by Python-generated frames; HALT, RESET, READ_REG, READ_MEM, WRITE_MEM, STEP, RUN, STATUS, CRC errors, argument errors, bus errors, and run timeout.
+- `tb_demo`: executes `firmware/demo.hex` from instruction BRAM, emits `RV32I OK\r\n` through the custom UART, sets GPIO=15, and stops on EBREAK.
+- `test_host`: known CRC vector, corruption of every byte, and client replay of real RTL responses, including short reads, input noise, and error responses.
 
-仿真加快 UART divider 为 16；板级时钟为 10 MHz、divider 为 87。仿真验证时序算法和功能，物理时钟误差、线路质量及真实串口驱动需板级测试。
+Simulation uses divider 16 for speed; the board uses 10 MHz and divider 87. Simulation verifies logic, while physical clock error, signal quality, and serial-driver behavior need hardware testing.
 
-## 综合与时序
+## Synthesis and timing
 
-`yosys -s scripts/synth_yosys.ys -l reports/synthesis-yosys.log` 或 `yowasp-yosys` 可做 Artix-7 综合与结构检查。输出网表并不包含布局布线后的时序结论。
+`yosys -s scripts/synth_yosys.ys -l reports/synthesis-yosys.log` (or `yowasp-yosys`) performs Artix-7 synthesis and structural checks. A synthesized netlist alone does not establish routed timing.
 
-Vivado：`vivado -mode batch -source scripts/build_vivado.tcl -tclargs arty35`。可选 arty100、basys3。脚本输出资源、setup/hold、DRC、CDC 报告；负裕量或 DRC 错误时不生成 bitstream。未安装 Vivado 的环境无法验证该工具的实际执行结果。
+`vivado -mode batch -source scripts/build_vivado.tcl -tclargs basys3` generates utilization, setup/hold, DRC, and CDC reports and withholds the bitstream on negative timing slack or DRC errors. Other target names are `arty35` and `arty100`; only Basys3 implementation and physical results are recorded.
 
-## 已准备但未接实物的工具
+## Physical FPGA verification
 
-host/board_regression.py 实现真实串口批量加载、CPU 状态/寄存器/内存比较，并保存板卡与 bitstream 摘要；必须显式给出 COM 口、板卡名与 bitstream 路径。host/instruments.py 提供 PyVISA/SCPI 连接和 Saleae Logic 2 自动采集适配器。具体示波器的触发、波形命令需按型号补充；未虚构通用 SCPI 命令。
+`host/board_regression.py` loads programs over the real debug UART, compares final CPU registers, PC, halt reason, and touched data memory, and records board/bitstream metadata. The recorded Basys3 run passed **141/141 programs**. Unlike simulation, it does not capture a retirement trace for every physical instruction.
+
+`host/board_bringup.py` passed seven additional checks covering malformed-frame recovery, repeated software reset with BRAM retention, single stepping, and GPIO register patterns. The user visually confirmed LD0–LD3. See the [report](../reports/hardware/SUMMARY.md) and [commands](basys3-bringup.md).
+
+`host/instruments.py` provides PyVISA/SCPI connections and a Saleae Logic 2 capture adapter. Oscilloscope trigger/waveform commands must be implemented for the actual model. No connected-instrument capture, external peripheral-UART loopback, or ILA capture has been completed.

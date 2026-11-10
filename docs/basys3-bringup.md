@@ -1,24 +1,24 @@
-# Basys3 实物复现步骤
+# Reproducing Basys3 Bring-Up
 
-本次连接：板载 USB-JTAG + USB-UART，串口 COM4，115200 baud，8N1。只通过 JTAG 配置 FPGA，未写入配置 Flash；断电后需重新下载。
+The recorded setup uses onboard USB-JTAG and USB-UART, COM4, 115200 baud, and 8N1. Only volatile FPGA configuration was programmed; configuration Flash was not written. Reprogram after power loss.
 
-## 本次修复
+## Changes validated on the board
 
-- `constraints/basys3.xdc` 根据 Digilent 官方 Master XDC 设置 `CONFIG_VOLTAGE=3.3`、`CFGBVS=VCCO`。
-- `fpga_top.sv` 在异步置位/同步释放的复位同步器之后增加一级无异步控制的同步寄存器，避免异步复位信号直接影响 BRAM 控制。时钟未锁定时仍由 MMCM LOCKED 路径请求复位；时钟恢复后系统保持复位再释放。
-- 重新跑 UART 调试桥、外设、示例程序的 RTL 集成测试和 Python 协议测试。
-- Vivado 最终 DRC 无违规；时序通过。Methodology 仍有 LUT 驱动复位同步器异步置位，以及 BRAM 未合并输出寄存器的提示，不能把 DRC 为零表述成所有检查完全无警告。
+- `constraints/basys3.xdc` sets `CONFIG_VOLTAGE=3.3` and `CFGBVS=VCCO` using Digilent's official master XDC.
+- `fpga_top.sv` adds a synchronously clocked reset register after the asynchronous-assert/synchronous-release synchronizer. This prevents asynchronous reset transitions from directly reaching BRAM control. MMCM LOCKED still requests reset while unlocked; reset releases after clock recovery.
+- UART debug, peripheral, demo RTL integration, and Python protocol tests were rerun.
+- Final Vivado DRC has zero violations and timing passes. Methodology still reports a LUT driving the synchronizer's asynchronous preset and BRAM output registers not merged into RAM blocks. Zero DRC violations does not mean every report is warning-free.
 
-## Windows 命令
+## Windows commands
 
-在项目根目录打开 PowerShell。将 Vivado 路径和串口替换为本机实际值。
+Open PowerShell at the repository root. Replace the Vivado path, serial port, and board serial number with actual local values.
 
 ```powershell
 $vivado = 'C:\AMDDesignTools\2025.2\Vivado\bin\vivado.bat'
 & $vivado -mode batch -source scripts/build_vivado.tcl -tclargs basys3
 & $vivado -mode batch -source scripts/program_basys3.tcl -tclargs build/basys3/riscv_soc.bit 210183BE6AA5
 
-# pyserial 安装在项目目录，不改系统 Python 环境
+# Install pyserial locally without modifying the system Python environment.
 python -m pip install --target .tools/python pyserial==3.5
 $env:PYTHONPATH = (Join-Path $PWD '.tools/python')
 python host/client.py --port COM4
@@ -26,10 +26,10 @@ python host/board_regression.py --port COM4 --board Basys3 --bitstream build/bas
 python host/board_bringup.py --port COM4
 ```
 
-`program_basys3.tcl` 必须传入当前板卡的实际序列号，且会核对 xc7a35t 器件。关闭串口终端软件以避免 COM4 被占用。一次只能运行一个串口客户端。
+`program_basys3.tcl` requires the actual target serial number, checks the xc7a35t device, and checks DONE after programming. Close terminal software that could hold COM4 open. Run only one serial client at a time.
 
-回归逐项比较最终寄存器、所访问的数据内存、PC 和停止原因；不提供板上逐指令退休轨迹，也不等同于官方 ISA 合规认证。测试证据保存在 `reports/hardware/`。
+Regression compares final registers, touched data memory, PC, and halt reason. It does not acquire per-instruction retirement traces on hardware or establish official ISA compliance. Evidence is saved under `reports/hardware/`.
 
-`board_bringup.py` 完成后将 GPIO 输出设为 15，供人工核对 LD0–LD3。自动读取 GPIO 寄存器成功不能单独证明 LED 的物理状态。UART 外设的引脚级回环需要额外接线，当前无接线测试不覆盖该路径。
+`board_bringup.py` leaves GPIO=15 for visual checking of LD0–LD3. Register readback alone cannot prove physical illumination; the user separately confirmed all four LEDs lit. Peripheral-UART pin loopback needs additional wiring and has not been performed.
 
-参考：https://github.com/Digilent/digilent-xdc/blob/master/Basys-3-Master.xdc
+Reference: [Digilent Basys3 master XDC](https://github.com/Digilent/digilent-xdc/blob/master/Basys-3-Master.xdc).

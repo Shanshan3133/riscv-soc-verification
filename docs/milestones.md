@@ -1,9 +1,20 @@
-# 验收状态
+# Milestones and Validation Status
 
-已实现并通过本地 RTL 仿真：RV32I 核心和停止原因、同步 BRAM/总线、自研 UART/GPIO、串口调试桥与单步、程序加载、Python 协议工具、示例固件端到端 UART 输出。
+## Completed
 
-已提供：Arty A7/Basys3 XDC、MMCM 时钟顶层、Vivado 综合/时序/DRC/CDC 检查脚本、Yosys 综合入口、GitHub Actions、串口板级回归执行器与仪器适配器。
+- Original RV32I CPU, synchronous BRAM/bus, UART/GPIO, serial debug bridge, single stepping, program loading, and Python protocol tools.
+- Local differential RTL regression, peripheral/debug integration, and end-to-end simulated UART demo output.
+- Basys3 Vivado synthesis, placement/routing, setup/hold checks, final DRC, and bitstream generation.
+- Physical JTAG programming, debug serial communication, **141/141 CPU test programs**, and **7/7 additional hardware checks**.
+- LD0–LD3 illumination confirmed by the user.
+- Public GitHub repository and an initial successful GitHub Actions simulation run.
 
-工具结果以 reports/ 实际日志为准。Basys3 已完成 Vivado 实现、时序、bitstream、实物下载与 CPU 差分回归，详见 reports/hardware/SUMMARY.md；远程 CI 未发布执行；仪器适配器未连接设备。
+Evidence is in `reports/`; see [physical validation](../reports/hardware/SUMMARY.md). The complete SoC is on the FPGA. Remaining tasks below extend validation rather than represent an unimplemented core system.
 
-后续实物验收：核对 PCB/接线 → Vivado 构建且时序/DRC 通过 → 下载 → 调试串口加载 smoke → 核对寄存器 → 批量板级回归 → 独立 UART 回环 → 逻辑分析仪/示波器采集。
+## Provided but not physically validated
+
+Arty A7 constraints, SCPI connection support, and Saleae capture adapters. Their presence does not imply successful testing on those boards or instruments.
+
+## Remaining optional validation
+
+Peripheral-UART pin loopback, ILA capture, external logic-analyzer/oscilloscope measurements, physical-button reset, power-cycle/reprogramming checks, and extended reliability/temperature/voltage testing. These require different combinations of manual actions, a jumper, or instruments; not all require new hardware.

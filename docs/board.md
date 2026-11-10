@@ -1,37 +1,44 @@
-# 构建与接线
+# FPGA Build and Wiring
 
-当前未进行实物验证。本文件供板卡到货后使用。
+The complete SoC has been programmed and tested on Basys3. See the [physical validation report](../reports/hardware/SUMMARY.md) and [reproduction commands](basys3-bringup.md). Arty A7 constraints are provided but have not been physically validated.
 
-## 构建
+## Build
 
-根目录运行 `vivado -mode batch -source scripts/build_vivado.tcl -tclargs arty35`；也支持 arty100、basys3。顶层 board_top，100 MHz 输入经 MMCM 转 10 MHz，串口约 115200 baud。
+From the repository root:
 
-build/板卡名 保存资源、setup/hold、DRC、CDC 报告。脚本在负时序裕量或 DRC 错误时不生成 bitstream，不自动下载板卡。XDC 源于 Digilent master 文件，实物需核对 PCB 版本，尤其 Arty A7-100T 映射。
+```sh
+vivado -mode batch -source scripts/build_vivado.tcl -tclargs basys3
+```
 
-内存默认 EBREAK/零，CPU 上电停止，通过 debug 串口加载程序。无需 DDR 或额外下载器。
+The script also accepts `arty35` and `arty100`. The top is `board_top`: 100 MHz input, 10 MHz MMCM output, approximately 115200 baud UART. `build/<board>/` contains utilization, setup/hold, DRC, CDC, and bitstream outputs. Negative setup/hold slack or DRC errors prevent bitstream generation. Building does not automatically program the board.
+
+Constraints derive from Digilent master files. Confirm the actual PCB revision and mapping, particularly for Arty A7-100T. The default memory image is EBREAK/zero; the CPU starts halted and programs are loaded through the debug UART. DDR and an external JTAG programmer are unnecessary.
 
 ## Pmod JA
 
-| 物理针号 | 用途 |
-|---|---|
-| 1 | 外设 UART TX → USB-TTL RX |
-| 2 | 外设 UART RX ← USB-TTL TX |
-| 3 / 4 | bus request / acknowledge |
-| 7 / 8 | write enable / retirement valid |
-| 9 / 10 | halted / reason_nonzero |
-| 5 / 11 | GND，共地 |
-| 6 / 12 | 3.3 V 电源，勿误接探头信号线 |
+| Physical pin | Function |
+| --- | --- |
+| 1 | Peripheral UART TX -> USB-TTL RX |
+| 2 | Peripheral UART RX <- USB-TTL TX |
+| 3 / 4 | Bus request / acknowledge |
+| 7 / 8 | Write enable / retirement-valid |
+| 9 / 10 | Halted / nonzero halt reason |
+| 5 / 11 | GND; connect a common ground |
+| 6 / 12 | 3.3 V supply; do not connect a signal probe here |
 
-UART 使用 3.3 V TTL。板载 USB-UART 连接 debug 客户端；独立 Pmod UART 可回环或接 USB-TTL。Arty BTN0 / Basys3 中心键复位；SW0–3 输入，LED0–3 输出。
+UART pins use 3.3 V TTL levels. The onboard USB-UART connects to the debug client. The independent peripheral UART can be looped back or connected to a USB-TTL adapter; this physical path has not yet been tested. Arty BTN0 or the Basys3 center button requests reset. SW0–SW3 are inputs and LD0–LD3 are outputs.
 
-10 MHz 下单周期为 100 ns；观察单周期事件建议多通道实际采样率 50–100 MS/s。低速设备先测 UART，或调整 MMCM/baud divider 降低时钟。外部少量观测引脚不能替代完整内部总线检查，完整信号使用 ILA。
+At 10 MHz, one cycle is 100 ns. For external single-cycle event capture, consider 50–100 MS/s at the actual enabled channel count. Slower equipment can observe UART first, or the clock/divider can be adjusted together. The exposed event pins do not replace full internal bus inspection; use ILA for that purpose.
 
-## 软件
+## Host software
 
-`python -m pip install -r requirements-hardware.txt`。真实仪器采集还需驱动、VISA backend 或 Logic 2 automation server。
+Serial-only testing requires `pyserial`. The complete optional dependency list is in `requirements-hardware.txt`. Instrument capture additionally needs the device's drivers, a VISA backend, or a Logic 2 automation server.
 
-下载后：`python host/client.py --port COM5 --image firmware/demo.hex`。独立 UART 口应看到 RV32I OK。
+```sh
+python host/client.py --port COM4 --image firmware/demo.hex
+python host/board_regression.py --port COM4 --board Basys3 --bitstream build/basys3/riscv_soc.bit --seeds 100
+```
 
-批量回归：`python host/board_regression.py --port COM5 --board arty35 --bitstream build/arty35/riscv_soc.bit`。工具初始化每个测试涉及的数据字并核对最终状态，报告带 bitstream 摘要。
+The demo emits `RV32I OK` on the separate peripheral UART, not the onboard debug connection. Its UART output has been verified in simulation. The board runner initializes the data words touched by each test, compares final state, and records a bitstream hash.
 
-官方来源：[Arty A7-35](https://github.com/Digilent/digilent-xdc/blob/master/Arty-A7-35-Master.xdc)、[Basys3](https://github.com/Digilent/digilent-xdc/blob/master/Basys-3-Master.xdc)。
+Sources: [Arty A7-35 master XDC](https://github.com/Digilent/digilent-xdc/blob/master/Arty-A7-35-Master.xdc), [Basys3 master XDC](https://github.com/Digilent/digilent-xdc/blob/master/Basys-3-Master.xdc).

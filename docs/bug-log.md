@@ -1,19 +1,25 @@
-# 实际仿真缺陷记录
+# Debugging Case Studies
 
-## SRA 的符号位填充丢失
+## Arithmetic right shift lost sign extension
 
-发现方式：独立 Python 模型逐条对比 RTL 的 retirement trace。
+**Detection:** retirement-by-retirement comparison between RTL and the independent Python model.
 
-`alu_edges` 在 PC=0x58：0x80000000 算术右移 31 位，期望 0xFFFFFFFF，实际得到 0x00000001。随机 seed=0 的 PC=0x128 也捕获同类问题。
+In `alu_edges` at PC=0x58, arithmetic right shift of `0x80000000` by 31 should produce `0xFFFFFFFF`, but produced `0x00000001`. Random seed 0 also exposed the issue at PC=0x128.
 
-原因：SystemVerilog 三元表达式同时包含 `$signed(a) >>> shift` 和无符号 `a >> shift`，表达式类型传播使算术右移操作受到无符号上下文影响。
+**Cause:** a SystemVerilog conditional expression combined `$signed(a) >>> shift` with unsigned `a >> shift`. Expression type propagation introduced an unsigned context into the arithmetic shift.
 
-修复：用明确的 if/else 分别计算算术与逻辑右移，避免混合符号类型的三元表达式。定向用例保留负数和 31 位移位边界，随机回归保留固定种子。最终结果见 reports/regression.json。
+**Fix:** compute arithmetic and logical shifts in explicit if/else branches instead of a mixed-signedness conditional expression. Directed negative-value/31-bit-shift cases and fixed random seeds remain in regression. Results are in `reports/regression.json`.
 
-## RESET 应答引用了旧 PC
+## RESET response returned the previous PC
 
-串口端到端测试先运行 smoke 到 PC=12，再 RESET，发现应答仍回报 PC=12。复位与应答在同一个时钟边沿通过非阻塞赋值更新，应答读到了复位前 PC。增加 RESET_SETTLE 状态，等 CPU 完成复位后再形成应答；用例核对 PC=0 和 x1=0。
+The end-to-end serial test ran smoke to PC=12, then issued RESET. The response still reported PC=12. Reset and response generation used nonblocking updates on the same edge, so the response observed the previous PC. A `RESET_SETTLE` state now waits for CPU reset before forming the reply. The test checks PC=0 and x1=0.
 
-## BRAM 无法综合映射
+## Memories failed block-RAM mapping
 
-Yosys Artix-7 综合报告 `no valid mapping found`：程序/数据存储器和外设响应共用 rdata 寄存器，未能提取块 RAM 所需的同步读端口。为两块存储器各提供独立同步读寄存器，将外设应答存入 aux_data，再按 response_target 选择。修复后重新跑 SoC、UART、调试桥和固件集成测试。
+Yosys Artix-7 synthesis reported `no valid mapping found`. Instruction/data memories and peripheral responses shared an `rdata` register, preventing extraction of dedicated synchronous BRAM read ports. Each memory now has its own synchronous read register; peripheral responses use `aux_data`, selected by `response_target`. SoC, UART, debug-bridge, and firmware integration tests were rerun after the fix.
+
+## Vivado board constraints and reset control
+
+The initial Vivado run rejected `foreach` loops in XDC. Pin constraints were expanded into individual `set_property` commands. Later DRC identified missing configuration-voltage properties and asynchronous control reaching BRAM enables.
+
+The Basys3 constraints now set `CONFIG_VOLTAGE=3.3` and `CFGBVS=VCCO` according to Digilent's master XDC. A synchronous reset stage was added after the reset synchronizer to isolate BRAM control from asynchronous reset assertion. RTL integration tests, implementation, and physical-board tests passed after these changes. Final DRC contains zero violations; remaining methodology warnings are listed in the hardware report.

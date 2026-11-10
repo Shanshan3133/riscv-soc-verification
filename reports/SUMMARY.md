@@ -1,45 +1,46 @@
-# 实际验证结果
+# Verification Results
 
-- CPU RTL 差分：122/122 通过。
-- 正常退休指令类别：38/38；ECALL/EBREAK 与停止原因 1–8 均覆盖。
-- 六类分支均覆盖 taken/not-taken；实际额外等待 7831 周期。
-- 共逐条对比 6902 次退休，检查全部最终寄存器与停止状态。
-- 集成：UART/BRAM/GPIO、串口 debug、示例固件三套 RTL 测试通过。
-- 串口：35 条有效应答核对；坏 CRC、坏尾标、非零请求保留字段共 3 帧被拒绝；截断帧超时恢复通过。
-- Python 客户端：已知 CRC 向量、逐字节破损、实际 RTL 应答重放通过。
-- 综合：Yosys 0.69 (git sha1 9f75ca1f9, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)；结构检查通过，RAMB36E1=8、LUT1–6 合计=4309、MMCM=1。
+## Recorded local RTL and synthesis evidence
 
-资源数字来自 Yosys 技术映射，Vivado 的打包/优化结果可能不同。LUT 合计不是布局布线后的 slice 使用数。Basys3 已完成 Vivado 静态时序检查；其他板型尚未实现。
+- CPU differential simulation: **122/122 runs passed**.
+- Covered 38/38 normally retiring instruction categories, ECALL/EBREAK, and halt reasons 1–8.
+- Taken/not-taken outcomes covered for all six branch types; 7,831 extra wait cycles actually observed.
+- Compared 6,902 instruction retirements plus all final registers and halt states.
+- UART/BRAM/GPIO, serial debug, and demo-firmware RTL integration suites passed.
+- Checked 35 valid debug responses; rejected three frames with bad CRC, bad tail, or nonzero reserved request field; truncated-frame recovery passed.
+- Python client checks passed for a known CRC vector, byte corruption, and replay of real RTL responses.
+- Yosys 0.69 structural synthesis passed: 8 RAMB36E1, 4,309 LUT1–6 cells, and 1 MMCM. The exact creator string is preserved in `summary.json` and the synthesis log.
 
+Yosys technology-mapped cell counts differ from Vivado packed/routed utilization. They are not routed slice counts or evidence of timing closure. Basys3 timing and hardware results are recorded below; other boards have not been implemented or physically tested.
 
-# Basys3 实物验证 — 2026-10-28
+`summary.json` is the initial local-tool snapshot: its `not_executed` list describes that historical stage, before later Vivado and board validation. The current physical evidence is in `hardware/`.
 
-- Vivado 2025.2 JTAG 下载成功，FPGA DONE=1；只配置易失 FPGA，未写 Flash。
-- COM4 / 115200 / 8N1，SoC 时钟 10 MHz。
-- 实物 CPU 差分回归：**141/141 PASS**（41 项定向测试 + 100 组随机程序）。
-- 对比最终 32 个寄存器、PC、停止原因以及程序访问过的数据内存。板上没有采集逐指令退休轨迹。
-- 附加检查：坏 CRC、坏尾标、保留字段非零、截断帧超时恢复；20 次软件复位保留 BRAM 并清除寄存器；单步执行后运行至 EBREAK；GPIO 输出寄存器模式读回。共 7 项通过。
-- 最终 GPIO=15；用户已确认 LD0–LD3 四个 LED 全亮（人工观察）。
-- Vivado 时序：WNS=79.920 ns、WHS=0.072 ns、TNS/THS=0，内部未约束端点为 0。
-- 最终 DRC：0 项违规。LUT=3083、FF=1871、RAMB36=8。
-- Methodology 仍提示复位同步器由 LUT 驱动异步置位，以及 BRAM 输出寄存器未合并；未将这些提示隐藏或降级。外部异步串口/GPIO端口设置 false path，静态时序不证明其引脚级波形质量。
+## Basys3 Physical Validation — 2026-10-28
 
-## 本次修复
+- Vivado 2025.2 JTAG programming succeeded; FPGA DONE=1. Only volatile FPGA configuration was written, not Flash.
+- COM4 / 115200 / 8N1; SoC clock 10 MHz.
+- Physical CPU differential regression: **141/141 PASS**, comprising 41 directed tests and 100 random programs.
+- Compared all 32 final registers, PC, halt reason, and data memory touched by each program. No per-instruction retirement trace was captured on hardware.
+- **7/7 additional checks passed:** invalid CRC, invalid tail, nonzero reserved request field, truncated-frame timeout recovery, 20 software resets preserving BRAM and clearing checked registers, single stepping followed by execution to EBREAK, and GPIO output-register patterns.
+- Final GPIO=15; the user visually confirmed that all four LEDs LD0–LD3 lit.
+- Routed timing: WNS=79.920 ns, WHS=0.072 ns, TNS/THS=0; zero unconstrained internal endpoints.
+- Final DRC: zero violations. Resources: 3,083 LUTs, 1,871 flip-flops, 8 RAMB36 blocks.
+- Methodology warnings remain for a LUT driving asynchronous preset on the reset synchronizer and for BRAM output registers not merged into the RAM blocks. They were not suppressed or downgraded. External asynchronous UART/GPIO ports use false paths; static timing does not prove their pin-level signal quality.
 
-按 Digilent Master XDC 补充 Basys3 配置电压设置；在复位同步器之后增加同步寄存器，消除 BRAM 异步控制 DRC 警告。修复后重新通过 RTL UART/外设/固件集成和 Python 协议测试，完成综合、布局布线及 bitstream 生成。
+### Fixes validated in this run
 
-## 证据
+Added Basys3 configuration-voltage settings from Digilent's master XDC and a synchronous reset stage after the reset synchronizer to remove asynchronous BRAM-control DRC warnings. Reran RTL UART/peripheral/demo integration and Python protocol tests, then synthesis, placement/routing, and bitstream generation before physical tests.
 
-- `board-regression.json`：逐项 PASS/FAIL、耗时和程序校验值。
-- `bringup.json`：协议恢复、软件复位和 GPIO 寄存器检查。
-- `program-vivado.log`：实际板卡 JTAG 下载与 DONE 状态。
-- `manifest.json`：板卡信息、烧录文件和源文件校验值。
-- `timing.rpt`、`utilization.rpt`、`drc.rpt`、`cdc.rpt`：本次实现报告。
+### Evidence
 
-## 尚未验证
+- `board-regression.json`: per-program PASS/FAIL, elapsed time, and image hashes.
+- `bringup.json`: protocol recovery, software-reset, single-step, and GPIO register checks. Its original limits field records the scope at execution time.
+- `program-vivado.log`: actual board JTAG programming and DONE state.
+- `manifest.json`: board metadata and bitstream/source hashes for the recorded run.
+- `timing.rpt`, `utilization.rpt`, `drc.rpt`, and `cdc.rpt`: implementation reports.
 
-外设 UART 引脚级回环、外部逻辑分析仪/示波器采集、ILA、按键物理复位、断电重启、温压变化和长时间可靠性测试。不是官方 ISA 合规认证，也不能将 FPGA 测试称为实际 ASIC post-silicon 验证。
+### Validation scope
 
-复现命令见 `docs/basys3-bringup.md`。
+The complete SoC has been implemented on the FPGA and core system functionality has passed physical testing. Peripheral-UART pin loopback, external analyzer/oscilloscope capture, ILA, physical-button reset, power cycling, temperature/voltage variation, and extended reliability testing have not been completed. These FPGA results are not official ISA compliance certification or actual ASIC post-silicon validation.
 
-
+Reproduction commands: [Basys3 bring-up guide](../docs/basys3-bringup.md).
