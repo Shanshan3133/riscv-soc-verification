@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="590" viewBox="0 0 1200 590" role="img" aria-labelledby="title desc">
+<title id="title">RV32I SoC architecture</title><desc id="desc">Python host communicates with a serial debug bridge. The bridge controls and inspects the CPU and can access the shared bus while halted. CPU and debug access the BRAM and peripherals through the SoC fabric. Debug and peripheral UARTs are separate.</desc>
+<rect width="1200" height="590" fill="#0b1220"/>
+<text x="30" y="35.14" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#59e1e8">SYSTEM ARCHITECTURE</text>
+<text x="30" y="77.62" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="700" fill="#eff6ff">One FPGA. Two serial paths.</text>
+<text x="790" y="47.36" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#59e1e8">DEBUG / CONTROL</text>
+<text x="1000" y="47.36" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffca79">CPU / EXECUTION</text>
+<polyline points="235,287 262,287 262,169 295,169" fill="none" stroke="#59e1e8" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="295,169 287,165 287,173" fill="#59e1e8"/>
+<polyline points="535,169 680,169 680,235" fill="none" stroke="#59e1e8" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="680,235 676,227 684,227" fill="#59e1e8"/>
+<text x="553" y="145.14" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#59e1e8">while halted</text>
+<polyline points="415,234 415,330" fill="none" stroke="#59e1e8" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<polygon points="415,330 411,322 419,322" fill="#59e1e8"/>
+<text x="432" y="279.36" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#a6b8ce">halt / step / registers</text>
+<polyline points="535,398 579,398 579,340 625,340" fill="none" stroke="#ffca79" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="625,340 617,336 617,344" fill="#ffca79"/>
+<polyline points="840,300 881,300" fill="none" stroke="#90e6bb" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="881,150 881,450" fill="none" stroke="#90e6bb" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="881,150 925,150" fill="none" stroke="#90e6bb" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="925,150 917,146 917,154" fill="#90e6bb"/>
+<polyline points="881,250 925,250" fill="none" stroke="#90e6bb" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="925,250 917,246 917,254" fill="#90e6bb"/>
+<polyline points="881,350 925,350" fill="none" stroke="#90e6bb" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="925,350 917,346 917,354" fill="#90e6bb"/>
+<polyline points="881,450 925,450" fill="none" stroke="#90e6bb" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="925,450 917,446 917,454" fill="#90e6bb"/>
+<rect x="30" y="234" width="205" height="168" rx="12" fill="#111e31" stroke="#26384d"/>
+<text x="48" y="264.14" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#59e1e8">PYTHON HOST</text>
+<text x="48" y="296.04" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#eff6ff">Load. Run. Compare.</text>
+<text x="48" y="331.92" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#a6b8ce">Independent ISA model</text>
+<text x="48" y="356.92" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#a6b8ce">Registers + memory</text>
+<text x="48" y="381.92" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#a6b8ce">Regression reports</text>
+<text x="30" y="206.14" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#59e1e8">USB-UART  /  115200 baud</text>
+<rect x="295" y="107" width="240" height="127" rx="12" fill="#112735" stroke="#2b5666"/>
+<text x="314" y="138.14" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#59e1e8">SERIAL DEBUG BRIDGE</text>
+<text x="314" y="174.48" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="400" fill="#eff6ff">CRC16-protected frames</text>
+<text x="314" y="205.14" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#a6b8ce">Load / inspect / bounded run</text>
+<rect x="295" y="330" width="240" height="140" rx="12" fill="#2b251c" stroke="#63513a"/>
+<text x="314" y="360.14" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffca79">MULTICYCLE RV32I</text>
+<text x="314" y="395.48" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="400" fill="#eff6ff">32-bit PC + 32 registers</text>
+<text x="314" y="430.14" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#a6b8ce">Fetch / execute / commit</text>
+<rect x="625" y="235" width="215" height="140" rx="12" fill="#142b28" stroke="#31564a"/>
+<text x="644" y="266.92" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#90e6bb">SoC FABRIC</text>
+<text x="644" y="304.48" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="400" fill="#eff6ff">Wishbone-style bus</text>
+<text x="644" y="337.14" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#a6b8ce">One transaction at a time</text>
+<rect x="925" y="108" width="245" height="84" rx="12" fill="#111e31" stroke="#26384d"/>
+<text x="944" y="135.14" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#90e6bb">INSTRUCTION BRAM</text>
+<text x="944" y="166.92" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#a6b8ce">16 KiB / host-loadable</text>
+<rect x="925" y="208" width="245" height="84" rx="12" fill="#111e31" stroke="#26384d"/>
+<text x="944" y="235.14" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#90e6bb">DATA BRAM</text>
+<text x="944" y="266.92" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#a6b8ce">16 KiB / byte enables</text>
+<rect x="925" y="308" width="245" height="84" rx="12" fill="#111e31" stroke="#26384d"/>
+<text x="944" y="335.14" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#90e6bb">PERIPHERAL UART</text>
+<text x="944" y="366.92" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#a6b8ce">8N1 / separate Pmod pins</text>
+<rect x="925" y="408" width="245" height="84" rx="12" fill="#111e31" stroke="#26384d"/>
+<text x="944" y="435.14" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#90e6bb">GPIO</text>
+<text x="944" y="466.92" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#a6b8ce">SW0–3 input / LD0–3 output</text>
+<rect x="30" y="525" width="1140" height="40" rx="8" fill="#101c2a" stroke="#26384d"/>
+<text x="49" y="545.36" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffca79">CLOCKING</text>
+<text x="145" y="546.7" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#a6b8ce">100 MHz board clock  →  MMCM + BUFG  →  10 MHz SoC  |  Synchronized reset release</text>
+</svg>

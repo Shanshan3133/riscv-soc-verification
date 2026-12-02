@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+<title id="title">RV32I SoC | FPGA validation</title><desc id="desc">Custom RV32I SoC on Basys3. Recorded hardware results: 141 of 141 test programs, 7 of 7 bring-up checks, 10 MHz, zero final DRC violations.</desc>
+<rect width="1200" height="360" fill="#0b1220"/>
+<rect x="0" y="0" width="9" height="360" rx="0" fill="#59e1e8" stroke="#59e1e8"/>
+<text x="48" y="41.14" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#59e1e8">DIGITAL DESIGN  /  FIRMWARE  /  HARDWARE VALIDATION</text>
+<text x="48" y="116.58" font-family="Segoe UI, Arial, sans-serif" font-size="61" font-weight="700" fill="#eff6ff">RV32I SoC</text>
+<text x="50" y="160.94" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#a6b8ce">From custom RTL to a tested FPGA system.</text>
+<text x="50" y="199.7" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#a6b8ce">SystemVerilog  +  Python  +  Vivado  |  Digilent Basys3</text>
+<polyline points="816,73 860,73 875,83 899,83" fill="none" stroke="#26384d" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1059,83 1081,83 1096,73 1150,73" fill="none" stroke="#26384d" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="816,106 860,106 875,116 899,116" fill="none" stroke="#26384d" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1059,116 1081,116 1096,106 1150,106" fill="none" stroke="#26384d" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="816,139 860,139 875,149 899,149" fill="none" stroke="#26384d" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1059,149 1081,149 1096,139 1150,139" fill="none" stroke="#26384d" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="816,172 860,172 875,182 899,182" fill="none" stroke="#26384d" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1059,182 1081,182 1096,172 1150,172" fill="none" stroke="#26384d" stroke-width="2" stroke-linejoin="round"/>
+<rect x="899" y="45" width="160" height="160" rx="18" fill="#142b3c" stroke="#59e1e8"/>
+<rect x="919" y="65" width="120" height="120" rx="10" fill="#0b1220" stroke="#34576c"/>
+<text x="935" y="107.28" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#59e1e8">RV32I</text>
+<text x="937" y="135.36" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#a6b8ce">32-BIT CORE</text>
+<rect x="1082" y="191" width="73" height="26" rx="13" fill="#143329" stroke="#295443"/>
+<text x="1095" y="203.8" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#90e6bb">ON FPGA</text>
+<rect x="48" y="242" width="265" height="86" rx="12" fill="#111e31" stroke="#26384d"/>
+<text x="66" y="275.4" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="700" fill="#59e1e8">141 / 141</text>
+<text x="66" y="305.58" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#a6b8ce">HARDWARE TEST PROGRAMS</text>
+<rect x="329" y="242" width="265" height="86" rx="12" fill="#111e31" stroke="#26384d"/>
+<text x="347" y="275.4" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="700" fill="#90e6bb">7 / 7</text>
+<text x="347" y="305.58" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#a6b8ce">BRING-UP CHECKS</text>
+<rect x="610" y="242" width="265" height="86" rx="12" fill="#111e31" stroke="#26384d"/>
+<text x="628" y="275.4" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="700" fill="#ffca79">10 MHz</text>
+<text x="628" y="305.58" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#a6b8ce">IMPLEMENTED SoC CLOCK</text>
+<rect x="891" y="242" width="265" height="86" rx="12" fill="#111e31" stroke="#26384d"/>
+<text x="909" y="275.4" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="700" fill="#eff6ff">0</text>
+<text x="909" y="305.58" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#a6b8ce">FINAL DRC VIOLATIONS</text>
+</svg>

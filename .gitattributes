@@ -1,0 +1,4 @@
+# Keep generated verification evidence out of the language breakdown and
+# collapse large machine-generated reports in pull-request diffs.
+reports/** linguist-generated=true
+docs/assets/** linguist-documentation=true
